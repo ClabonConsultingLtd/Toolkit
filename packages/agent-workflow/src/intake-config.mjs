@@ -14,6 +14,7 @@ const fields = new Set([
 	"specLabels",
 	"fileOverlapCheck",
 	"localVerificationCommand",
+	"localVerificationTimeoutMs",
 	"cleanupCommand",
 	"schedulePromptAppend",
 	"codexWorkerFullAccess",
@@ -165,6 +166,28 @@ export function normalizeFileOverlapCheck(value, source = "intake request") {
 	return value;
 }
 
+// How long the merge-ready path lets localVerificationCommand run. The upper
+// bound is the 600000 ms outer command budget, so a gate can never outlive the
+// command that invoked it.
+export const DEFAULT_LOCAL_VERIFICATION_TIMEOUT_MS = 30_000;
+export const MAX_LOCAL_VERIFICATION_TIMEOUT_MS = 600_000;
+
+export function normalizeLocalVerificationTimeoutMs(
+	value,
+	source = "intake request",
+) {
+	if (value === undefined) return DEFAULT_LOCAL_VERIFICATION_TIMEOUT_MS;
+	if (
+		!Number.isSafeInteger(value) ||
+		value < 1 ||
+		value > MAX_LOCAL_VERIFICATION_TIMEOUT_MS
+	)
+		throw new Error(
+			`${source}: localVerificationTimeoutMs must be an integer from 1 to ${MAX_LOCAL_VERIFICATION_TIMEOUT_MS} milliseconds`,
+		);
+	return value;
+}
+
 export function normalizeExcludeTickets(value, source = "intake request") {
 	if (
 		!Array.isArray(value) ||
@@ -261,6 +284,10 @@ export function readRepositoryIntakeConfig(cwd) {
 		throw new Error(
 			"invalid toolkit-intake.json: controllerThinkingOptionId must be a nonempty string",
 		);
+	normalizeLocalVerificationTimeoutMs(
+		config.localVerificationTimeoutMs,
+		"invalid toolkit-intake.json",
+	);
 	normalizeFileOverlapCheck(
 		config.fileOverlapCheck,
 		"invalid toolkit-intake.json",

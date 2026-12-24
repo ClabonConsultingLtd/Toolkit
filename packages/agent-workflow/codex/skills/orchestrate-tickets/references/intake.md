@@ -23,6 +23,8 @@ at the checkout root (see `examples/toolkit-intake.json`). It supports `version:
 `repository`, `baseBranch`, `codexModel`, `count`, and optional `cron`, `timezone`,
 `excludeTickets` issue numbers, `requiredChecks` check-run names or status
 contexts, `localVerificationCommand`, a relative `.mjs` path,
+`localVerificationTimeoutMs`, a positive integer up to 600000 (default 30000)
+bounding how long that command may run at `merge-ready`,
 `cleanupCommand`, a relative `.mjs` path the controller runs against each
 ticket worktree to remove what it started (see the orchestration skill's
 `cleanup` command),

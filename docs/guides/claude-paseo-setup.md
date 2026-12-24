@@ -142,7 +142,7 @@ The intake settings live in `toolkit-intake.json` at the repository root, and ar
 - `excludeTickets` lists issue numbers never to start. `specLabels` lists labels that mark spec or umbrella issues, which are skipped. Issues with sub-issues are always skipped.
 - `fileOverlapCheck` is on unless you set it to `false`. It holds back a ticket whose declared files overlap a ticket that is still in progress (see step 7 below).
 
-The [agent-workflow README](../../packages/agent-workflow/README.md#repository-intake-settings) documents every field, including `localVerificationCommand` and `cleanupCommand`.
+The [agent-workflow README](../../packages/agent-workflow/README.md#repository-intake-settings) documents every field, including `localVerificationCommand`, `localVerificationTimeoutMs` and `cleanupCommand`.
 
 ### 5.3 `paseo.json`
 
