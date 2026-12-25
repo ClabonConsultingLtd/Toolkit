@@ -968,6 +968,59 @@ test("repository local gate and requiredChecks apply at controller merge, not re
 	pr.headRefOid = "def";
 	assert.throws(mergeReady, /review must match current open PR head/);
 });
+test("merge-ready applies localVerificationTimeoutMs to the local gate", (t) => {
+	const run = (timeoutMs) => {
+		const dir = mkdtempSync(join(tmpdir(), "gate-timeout-"));
+		t.after(() => rmSync(dir, { recursive: true, force: true }));
+		const path = join(dir, "state.json");
+		writeFileSync(
+			join(dir, "gate.mjs"),
+			"await new Promise((done) => setTimeout(done, 1500));\n",
+		);
+		writeFileSync(
+			join(dir, "toolkit-intake.json"),
+			JSON.stringify({
+				version: 1,
+				repository: "example/project",
+				baseBranch: "main",
+				codexModel: "test-codex",
+				count: 1,
+				requiredChecks: ["ci"],
+				localVerificationCommand: "gate.mjs",
+				...(timeoutMs === undefined
+					? {}
+					: { localVerificationTimeoutMs: timeoutMs }),
+			}),
+		);
+		execute("init", path, { ...manifest(), cwd: dir });
+		const { token } = execute("acquire", path);
+		const pr = pull();
+		pr.statusCheckRollup = [
+			{ name: "ci", status: "COMPLETED", conclusion: "SUCCESS" },
+		];
+		const options = { github: () => ({ approval, snapshot, pr: () => pr }) };
+		execute("reserve", path, { token, number: 7, models }, options);
+		execute(
+			"attach",
+			path,
+			{ token, number: 7, workspaceId: "w", agentId: "a" },
+			options,
+		);
+		execute("link-pr", path, { token, number: 7, pr: 17 }, options);
+		execute("review", path, { token, number: 7, evidence: "review" }, options);
+		execute(
+			"ready",
+			path,
+			{ token, number: 7, evidence: "review", reviewedHead: "abc" },
+			options,
+		);
+		return () => execute("merge-ready", path, { token, number: 7 }, options);
+	};
+	assert.throws(run(200), /local verification gate refused/);
+	assert.equal(run(20_000)().mergeReady, true);
+	// Absent field: the 30000 ms default leaves a 1.5 s gate to finish.
+	assert.equal(run(undefined)().mergeReady, true);
+});
 test("controller merge fails closed without configured or readable required checks", (t) => {
 	const { path, token } = fixture(t);
 	const pr = pull();

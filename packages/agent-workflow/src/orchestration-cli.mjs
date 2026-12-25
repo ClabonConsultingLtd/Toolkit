@@ -4,6 +4,7 @@ import { isAbsolute, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
 	isHostAbsolutePath,
+	normalizeLocalVerificationTimeoutMs,
 	readRepositoryIntakeConfig,
 } from "./intake-config.mjs";
 import {
@@ -499,6 +500,10 @@ export function execute(command, path, input = {}, options = {}) {
 							repositoryConfig.localVerificationCommand,
 							"local verification gate",
 						);
+						const gateTimeoutMs = normalizeLocalVerificationTimeoutMs(
+							repositoryConfig.localVerificationTimeoutMs,
+							"toolkit-intake.json",
+						);
 						try {
 							execFileSync(
 								process.execPath,
@@ -506,7 +511,7 @@ export function execute(command, path, input = {}, options = {}) {
 								{
 									cwd: state.cwd,
 									encoding: "utf8",
-									timeout: 30_000,
+									timeout: gateTimeoutMs,
 								},
 							);
 						} catch (error) {

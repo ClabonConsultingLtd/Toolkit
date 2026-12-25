@@ -193,7 +193,10 @@ stable checkout; it receives the PR number and current head SHA and must exit
 zero only for a complete local pass. The merge helper runs it, and enforces
 `requiredChecks`, at `merge-ready` only, immediately before a controller merge;
 `ready` does not run either, so missing or stale evidence blocks the merge, not
-review completion. Keep this file separate from the ignored
+review completion. The optional `localVerificationTimeoutMs` sets how long the
+command may run before it is stopped and the merge refused: a positive integer
+number of milliseconds, 1 to 600000 (the outer command budget), default 30000
+when absent. Raise it when the gate needs longer under host load. Keep this file separate from the ignored
 `.toolkit/orchestration/.intake/policy.json`, which holds the schedule ID,
 last observed pause state, and tick history. The live Paseo schedule determines
 whether intake is paused.
