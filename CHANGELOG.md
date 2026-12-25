@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.0 - 2026-12-25
+
+- #218: agent-workflow: make the local verification gate timeout configurable
+- #219: Bump vite and filelock past their advisories
+
 ## 0.21.1 - 2026-10-26
 
 - #205: Intake: after a merge, re-evaluate the remaining awaiting-merge tickets in the same run
